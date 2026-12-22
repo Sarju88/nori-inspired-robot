@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nori-inspired robot · 3D viewer</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+<main>
+<div id="nori-arm-shells-orbit">
+  <h2>Telescoping Nori-inspired robot</h2>
+  <div class="text-small specs">Custom differential drive · dual SO-101 arms · Three-stage enclosed mast · 200 mm lift travel</div>
+  <div class="stage">
+    <canvas class="model cursor-interaction" aria-label="Interactive 3D robot with a moving torso, two SO-101 arms, speech speakers, and a cutaway of the battery and electronics bays."></canvas>
+    <svg class="leaders" aria-hidden="true"></svg>
+    <div class="part-labels"></div>
+    <div class="loading text-small" role="status">Loading model…</div>
+  </div>
+  <div class="viz-controls views" aria-label="Camera views">
+    <button class="btn btn-primary" type="button" data-view="three-quarter">3/4</button>
+    <button class="btn" type="button" data-view="front">Front</button>
+    <button class="btn" type="button" data-view="rear">Rear</button>
+    <button class="btn" type="button" data-view="top">Top</button>
+    <button class="btn" type="button" data-view="underside">Underside</button>
+    <button class="btn" type="button" data-zoom="1.16" aria-label="Zoom in">+</button>
+    <button class="btn" type="button" data-zoom="0.862" aria-label="Zoom out">−</button>
+    <button class="btn" type="button" data-labels aria-pressed="true">Labels</button>
+  </div>
+  <div class="viz-controls lift-tools" aria-label="Lift and cutaway">
+    <label class="form-label">
+      <span>Lift extension <output class="tabular-nums" data-lift-readout>0 mm · 100 cm floor to head</output></span>
+      <input class="form-range" type="range" min="0" max="200" step="5" value="0" data-lift aria-label="Lift extension" aria-valuetext="0 millimeters">
+    </label>
+    <button class="btn" type="button" data-cutaway aria-pressed="false">Cutaway</button>
+  </div>
+  <div class="viz-controls axes" aria-label="Full rotation controls">
+    <label class="form-label">
+      <span>Horizontal <output class="tabular-nums">28°</output></span>
+      <input class="form-range" type="range" min="-180" max="180" value="28" data-axis="yaw" aria-label="Horizontal rotation">
+    </label>
+    <label class="form-label">
+      <span>Vertical <output class="tabular-nums">15°</output></span>
+      <input class="form-range" type="range" min="-180" max="180" value="15" data-axis="pitch" aria-label="Vertical rotation">
+    </label>
+  </div>
+</div>
+</main>
+</body>
+</html>
