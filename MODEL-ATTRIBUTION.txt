@@ -1,0 +1,2 @@
+robot.glb includes SO-101 arm meshes from TheRobotStudio/SO-ARM100 under Apache License 2.0. The meshes were posed, recolored, and combined with custom robot geometry for this visualization.
+https://github.com/TheRobotStudio/SO-ARM100
