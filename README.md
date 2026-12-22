@@ -26,15 +26,6 @@ Dimensions describe the concept geometry. Battery, motor, computer, actuator, an
 - [System schematics](docs/schematics.md) show mechanical stacking, lift motion, power distribution, and control connections.
 - [Build logistics](docs/build-logistics.md) covers sourcing, assembly order, and prototype acceptance checks.
 
-## Interactive 3D viewer
-
-The [viewer source](site/) contains the HTML entry point, styles, controls, and 3D model. To run it locally, start `python3 -m http.server 8000 --directory site` from the repository root and open [localhost:8000](http://localhost:8000). The viewer loads Three.js from a CDN.
-
-The [gh-pages branch](https://github.com/Sarju88/nori-inspired-robot/tree/gh-pages) holds the same files at its root for branch-based deployment. GitHub Pages requires an eligible plan for private repositories.
-
-## Prototype status
-
-The 3D viewer was exercised at both lift endpoints with the cutaway open and closed. The nested mast covers overlap in the modeled positions. An earlier check found no wrist-camera shield interference with the jaws in the displayed pose. The later arm covers still need full joint-range and camera field-of-view checks. Chassis stability, physical fit, lift capacity, electrical compatibility, and runtime remain unverified.
 
 ## References
 
