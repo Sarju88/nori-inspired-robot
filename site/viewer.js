@@ -31,6 +31,79 @@ try {
   cable.visible = false;
   scene.add(cable);
   let cableAt;
+  // Concept geometry in meters. The neck occupies the original swivel location.
+  const chestPanel = robot.children.find(node => /^UP_COVER_Satin[ _]front[ _]panel$/.test(node.name));
+  if (!chestPanel) throw new Error('Chest front panel missing from model');
+
+  for (const node of [...robot.children]) {
+    if (node.name.startsWith('UP_') && node.position.y > .895) robot.remove(node);
+  }
+
+  function box(parent, dimensions, position, color) {
+    const mesh = new T.Mesh(new T.BoxGeometry(...dimensions),
+      new T.MeshStandardMaterial({color, roughness:.55}));
+    mesh.position.set(...position);
+    parent.add(mesh);
+    return mesh;
+  }
+
+  function cylinder(parent, radius, height, position, color) {
+    const mesh = new T.Mesh(new T.CylinderGeometry(radius, radius, height, 32),
+      new T.MeshStandardMaterial({color, roughness:.55}));
+    mesh.position.set(...position);
+    parent.add(mesh);
+    return mesh;
+  }
+
+  const neck = new T.Group();
+  neck.name = 'UP_Stewart_concept';
+  neck.position.set(-.009,.901,0);
+  robot.add(neck);
+  cylinder(neck,.069,.006,[0,.003,0],0x293340);
+  cylinder(neck,.052,.006,[0,.063,0],0x445463);
+
+  for (let i = 0; i < 6; i++) {
+    const angle = i*Math.PI/3;
+    const motor = box(neck,[.020,.019,.026],
+      [.048*Math.cos(angle),.016,.048*Math.sin(angle)],0x243041);
+    motor.rotation.y = -angle;
+    const lower = new T.Vector3(.058*Math.cos(angle),.023,.058*Math.sin(angle));
+    const tipAngle = angle + (i%2===0 ? .14 : -.14);
+    const tip = new T.Vector3(.059*Math.cos(tipAngle),.034,.059*Math.sin(tipAngle));
+    const upperAngle = angle + (i%2===0 ? .29 : -.29);
+    const upper = new T.Vector3(.045*Math.cos(upperAngle),.060,.045*Math.sin(upperAngle));
+    for (const [from,to,radius,color] of [
+      [lower,tip,.003,0xd29348], [tip,upper,.0025,0xb8c8d4],
+    ]) {
+      const midpoint = from.clone().lerp(to,.5);
+      const link = cylinder(neck,radius,from.distanceTo(to),midpoint.toArray(),color);
+      link.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),to.clone().sub(from).normalize());
+    }
+  }
+
+  box(neck,[.032,.016,.120],[.007,.073,0],0x445463);
+  box(neck,[.009,.075,.165],[.027,.110,0],0x27313b);
+  box(neck,[.001,.068,.155],[.032,.110,0],0x07131d);
+  for (const z of [-.034,.034]) {
+    box(neck,[.001,.027,.014],[.033,.110,z],0x99eaf1);
+  }
+
+  const screen = new T.Group();
+  screen.name = 'UP_Chest_display';
+  robot.add(screen);
+  box(screen,[.009,.084,.134],[.051,.774,0],0x222c37);
+  box(screen,[.001,.072,.124],[.056,.774,0],0x407e9a);
+
+  const door = new T.Group();
+  door.name = 'UP_Chest_door_hinge';
+  door.position.set(chestPanel.position.x,.882,0);
+  robot.add(door);
+  const openPanel = chestPanel.clone();
+  openPanel.position.sub(door.position);
+  door.add(openPanel);
+  door.rotation.z = Math.PI/2;
+  door.visible = screen.visible = false;
+
   const bounds = new T.Box3().setFromObject(robot);
   const maxTravel = .20;
   const center = bounds.getCenter(new T.Vector3());
@@ -47,8 +120,9 @@ try {
   if (!movingNodes.some(({stage})=>stage===.5) || !panels.length) throw new Error('Lift or access panels missing from model');
   const svg = 'http://www.w3.org/2000/svg';
   const tags = [
-    ['HDMI face display','#899aa8',[.051,.945,0],true],
-    ['Speech speakers','#a9b1b9',[-.015,.947,.085],true,'exterior'],
+    ['Nord N100 · eyes and mic','#4fa6ad',[.023,1.011,0],true],
+    ['Six-servo Stewart neck','#c38c49',[.037,.923,0],true],
+    ['Chest display','#4fa6ad',[.056,.774,0],true,'chest'],
     ['SO-101 arm covers','#8b9ba9',[.011,.669,.237],true,'exterior'],
     ['Wrist camera shields','#7d9aac',[.163,.543,.215],true,'exterior'],
     ['Enclosed lift mast','#8996a4',[.039,.460,0],false,'exterior'],
@@ -83,8 +157,9 @@ try {
   const lift = root.querySelector('[data-lift]');
   const liftReadout = root.querySelector('[data-lift-readout]');
   const cutaway = root.querySelector('[data-cutaway]');
+  const chestDoor = root.querySelector('[data-chest-door]');
   const views = {'three-quarter':[28,15],front:[0,0],rear:[180,0],top:[0,90],underside:[0,-90]};
-  const defaults = {yaw:28,pitch:15,zoom:1,labels:true,lift:0,cutaway:false};
+  const defaults = {yaw:28,pitch:15,zoom:1,labels:true,lift:0,cutaway:false,chestOpen:false};
   let state = {...defaults};
   let width, height, drag;
   const direction = new T.Vector3();
@@ -98,7 +173,8 @@ try {
   function placeLabels() {
     const lanes = [[],[]];
     for (const part of tags) {
-      const active = part.mode==='interior' ? state.cutaway :
+      const active = part.mode==='chest' ? state.chestOpen :
+        part.mode==='interior' ? state.cutaway :
         part.mode==='exterior' ? !state.cutaway : true;
       part.label.style.display = part.line.style.display = part.dot.style.display = active ? '' : 'none';
       if (!active) continue;
@@ -144,6 +220,8 @@ try {
     camera.updateMatrixWorld();
     for (const {node,y,stage} of movingNodes) node.position.y = y + stage*state.lift/1000;
     for (const panel of panels) panel.visible = !state.cutaway;
+    chestPanel.visible = !state.cutaway && !state.chestOpen;
+    door.visible = screen.visible = state.chestOpen;
     cable.visible = state.cutaway;
     if (state.cutaway && cableAt!==state.lift) {
       const rise = state.lift/1000;
@@ -169,6 +247,8 @@ try {
     }
     labelButton.setAttribute('aria-pressed',state.labels);
     cutaway.setAttribute('aria-pressed',state.cutaway);
+    chestDoor.setAttribute('aria-expanded',state.chestOpen);
+    chestDoor.textContent = state.chestOpen ? 'Close chest' : 'Open chest';
     lift.value = state.lift;
     lift.setAttribute('aria-valuetext',state.lift+' millimeters');
     liftReadout.textContent = state.lift+' mm · '+Math.round((bounds.max.y+state.lift/1000)*100)+' cm floor to head';
@@ -206,6 +286,10 @@ try {
   labelButton.addEventListener('click',()=>{state.labels=!state.labels; apply(); save();});
   lift.addEventListener('input',()=>{state.lift=Number(lift.value); apply();});
   lift.addEventListener('change',save);
+  chestDoor.addEventListener('click',()=>{
+    state.chestOpen = !state.chestOpen;
+    apply();
+  });
   cutaway.addEventListener('click',()=>{
     state.cutaway=!state.cutaway;
     if (state.cutaway) [state.yaw,state.pitch]=[22,17];

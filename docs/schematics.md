@@ -6,7 +6,9 @@ Concept diagrams for component placement and interfaces. Connector pinouts, circ
 
 ```mermaid
 flowchart TD
-    head["Head · HDMI display and two speakers"] --- chest["Moving chest · computer, control and audio boards"]
+    head["Landscape Nord N100 · eyes and microphone"] --- neck["Six-servo rotary Stewart neck"]
+    neck --- chest["Moving chest · computer, control and audio boards"]
+    chest --- door["Upward-opening panel · hidden display"]
     chest --- left["Left SO-101 · covers, camera and gripper"]
     chest --- right["Right SO-101 · covers, camera and gripper"]
     chest --- inner["Inner sleeve · follows chest through 200 mm"]
@@ -26,7 +28,7 @@ flowchart TD
 | Outer sleeve relative to base | 0 mm | 0 mm |
 | Middle sleeve relative to base | 0 mm | 100 mm |
 | Inner sleeve and chest relative to base | 0 mm | 200 mm |
-| Floor to top of head | 1000 mm | 1200 mm |
+| Floor to top of original head | 1000 mm | 1200 mm |
 
 The middle-stage motion describes the viewer. A physical design still needs a mechanism that controls how the sleeves extend and retract. The chest and base are joined by a protected moving cable loop.
 
@@ -42,6 +44,7 @@ flowchart LR
     D --> LD["Actuator power and control stage"]
     LD --> A["Lift actuator"]
     D --> S["SO-101 power branch · match servo rating"]
+    D --> N["Neck servo and chest door power · match selected actuators"]
     D --> C["Regulated compute and accessory power"]
     C --> H["Computer, display, cameras and audio"]
 ```
@@ -56,8 +59,11 @@ flowchart LR
     CPU --> LC["Lift interface"] --> LA["Actuator controller and limit feedback"]
     CPU --> SB["SO-101 servo interfaces"] --> AR["Two follower arms"]
     WC["Two wrist cameras"] --> CPU
-    CPU --> HDMI["HDMI head display"]
-    CPU --> AMP["Audio amplifier"] --> SP["Two head speakers"]
+    NORD["Nord N100 · eye animation and voice input"] --> CPU
+    CPU --> NC["Neck controller"] --> NS["Six Stewart servos"]
+    CPU --> DOOR["Chest door control and position feedback"]
+    CPU --> MEDIA["Supported media player"] --> DISPLAY["Display behind chest door"]
+    MEDIA --> AMP["Audio output"]
 ```
 
 Verify the protocol and available I/O for the selected drive and lift controllers before choosing the compute carrier, hubs, and cable harness.

@@ -13,7 +13,7 @@
   <h2>Telescoping Nori-inspired robot</h2>
   <div class="text-small specs">Custom differential drive · dual SO-101 arms · Three-stage enclosed mast · 200 mm lift travel</div>
   <div class="stage">
-    <canvas class="model cursor-interaction" aria-label="Interactive 3D robot with a moving torso, two SO-101 arms, speech speakers, and a cutaway of the battery and electronics bays."></canvas>
+    <canvas class="model cursor-interaction" aria-label="Interactive 3D robot with a moving torso, two SO-101 arms, speech speakers, a Nord N100 face, a six-servo Stewart neck, and a chest panel that opens to reveal a display."></canvas>
     <svg class="leaders" aria-hidden="true"></svg>
     <div class="part-labels"></div>
     <div class="loading text-small" role="status">Loading model…</div>
@@ -30,10 +30,11 @@
   </div>
   <div class="viz-controls lift-tools" aria-label="Lift and cutaway">
     <label class="form-label">
-      <span>Lift extension <output class="tabular-nums" data-lift-readout>0 mm · 100 cm floor to head</output></span>
+      <span>Lift extension <output class="tabular-nums" data-lift-readout>0 mm</output></span>
       <input class="form-range" type="range" min="0" max="200" step="5" value="0" data-lift aria-label="Lift extension" aria-valuetext="0 millimeters">
     </label>
     <button class="btn" type="button" data-cutaway aria-pressed="false">Cutaway</button>
+    <button class="btn" type="button" data-chest-door aria-expanded="false">Open chest</button>
   </div>
   <div class="viz-controls axes" aria-label="Full rotation controls">
     <label class="form-label">
@@ -45,6 +46,12 @@
       <input class="form-range" type="range" min="-180" max="180" value="15" data-axis="pitch" aria-label="Vertical rotation">
     </label>
   </div>
+  <section aria-labelledby="head-and-chest">
+    <h3 id="head-and-chest">Head and chest</h3>
+    <p>The landscape Nord N100 renders Nori’s eyes and listens for voice commands. Six servos sit on the chest collar and move the phone cradle through a rotary Stewart platform.</p>
+    <p>Select <strong>Open chest</strong> to lift the front panel and reveal the display. Nori could open it for requests such as “Resume Squid Game on Netflix,” with playback handled by a supported device signed in to your Netflix profile.</p>
+    <p>The neck, door and screen show proposed packaging. Servo clearances, the door mechanism and playback integration still need validation.</p>
+  </section>
 </div>
 </main>
 </body>
