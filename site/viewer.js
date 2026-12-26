@@ -58,7 +58,7 @@ try {
     return mesh;
   }
 
-  function roundedFace(parent, width, height, depth, radius, position, color) {
+  function roundedFace(parent, width, height, depth, radius, position, color, bevel = 0) {
     const outline = new T.Shape();
     const w = width/2;
     const h = height/2;
@@ -71,7 +71,10 @@ try {
     outline.quadraticCurveTo(-w,h,-w,h-radius);
     outline.lineTo(-w,-h+radius);
     outline.quadraticCurveTo(-w,-h,-w+radius,-h);
-    const geometry = new T.ExtrudeGeometry(outline,{depth,bevelEnabled:false,curveSegments:12});
+    const geometry = new T.ExtrudeGeometry(outline,{
+      depth, curveSegments:16, bevelEnabled:bevel > 0,
+      bevelSize:bevel, bevelThickness:bevel, bevelSegments:5,
+    });
     geometry.rotateY(Math.PI/2);
     const mesh = new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.48}));
     mesh.position.set(...position);
@@ -105,23 +108,38 @@ try {
     }
   }
 
-  // The shell wraps a landscape Nord. The eye discs represent screen graphics.
-  box(neck,[.035,.013,.100],[.003,.071,0],0x445463);
-  roundedFace(neck,.192,.088,.048,.032,[-.025,.116,0],0xe4e8e7);
-  roundedFace(neck,.173,.066,.004,.027,[.023,.117,0],0x263844);
-  roundedFace(neck,.154,.056,.002,.024,[.027,.117,0],0x0c1922);
-  for (const [z,radius] of [[-.035,.020],[.035,.018]]) {
-    const ring = cylinder(neck,radius,.001,[.030,.118,z],0x3b6a72);
-    ring.rotation.z = Math.PI/2;
-    const eye = cylinder(neck,radius-.003,.001,[.031,.118,z],0x9fe5e2);
-    eye.rotation.z = Math.PI/2;
-    const pupil = cylinder(neck,.008,.001,[.032,.118,z],0x172b36);
+  // Two eye bezels cover the phone edges and expose circular screen regions.
+  const head = new T.Group();
+  head.name = 'Nord_head_with_twin_eye_bezels';
+  neck.add(head);
+  box(head,[.043,.014,.100],[0,.072,0],0x425661);
+  roundedFace(head,.180,.085,.039,.029,[-.029,.119,0],0xe8eeeb,.009);
+  roundedFace(head,.086,.019,.004,.008,[.015,.110,0],0x21343c,.002);
+  for (const [side,z,radius] of [[-1,-.042,.031],[1,.042,.029]]) {
+    const bezel = cylinder(head,radius,.009,[.020,.122,z],0x1d3037);
+    bezel.rotation.z = Math.PI/2;
+    const glass = cylinder(head,radius-.003,.001,[.025,.122,z],0x0c2026);
+    glass.rotation.z = Math.PI/2;
+    const iris = cylinder(head,.014,.001,[.026,.122,z],0x84e3d5);
+    iris.rotation.z = Math.PI/2;
+    const pupil = cylinder(head,.006,.001,[.027,.122,z+side*.002],0x142a34);
     pupil.rotation.z = Math.PI/2;
+    const glint = cylinder(head,.0028,.001,[.028,.128,z-.004],0xf2fffc);
+    glint.rotation.z = Math.PI/2;
   }
 
-  for (const [z,lean,length] of [[-.049,-.22,.028],[.049,.36,.036]]) {
-    const aerial = cylinder(neck,.003,length,[-.010,.158+length/2,z],0x53636d);
-    aerial.rotation.x = lean;
+  // The unequal swept stems make the silhouette visible at full-robot scale.
+  for (const [side,height,sweep] of [[-1,.049,.020],[1,.062,.025]]) {
+    const foot = new T.Vector3(-.014,.164,side*.056);
+    const tip = new T.Vector3(-.024,.164+height,side*(.056+sweep));
+    cylinder(head,.006,.008,foot.toArray(),0x324a54);
+    const stem = cylinder(head,.0034,foot.distanceTo(tip),
+      foot.clone().lerp(tip,.5).toArray(),0x314751);
+    stem.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),tip.clone().sub(foot).normalize());
+    const cap = new T.Mesh(new T.SphereGeometry(.005,16,12),
+      new T.MeshStandardMaterial({color:0x68bdb2,roughness:.48}));
+    cap.position.copy(tip);
+    head.add(cap);
   }
 
   const screen = new T.Group();
@@ -195,11 +213,13 @@ try {
   const liftReadout = root.querySelector('[data-lift-readout]');
   const cutaway = root.querySelector('[data-cutaway]');
   const chestDoor = root.querySelector('[data-chest-door]');
+  const headView = root.querySelector('[data-head-view]');
   const views = {'three-quarter':[28,15],front:[0,0],rear:[180,0],top:[0,90],underside:[0,-90]};
-  const defaults = {yaw:28,pitch:15,zoom:1,labels:true,lift:0,cutaway:false,chestOpen:false};
+  const defaults = {yaw:28,pitch:15,zoom:1,labels:true,lift:0,cutaway:false,chestOpen:false,headView:false};
   let state = {...defaults};
   let width, height, drag;
   const direction = new T.Vector3();
+  const target = new T.Vector3();
   const turn = new T.Quaternion();
   const upAxis = new T.Vector3(0,1,0);
   const pitchAxis = new T.Vector3(0,0,1);
@@ -219,6 +239,10 @@ try {
       if (part.moves) point.y += state.lift/1000;
       if (part.label.textContent==='Protected cable loop') point.set(-.022,.59+state.lift/2000,.038);
       point.project(camera);
+      if (state.headView && (Math.abs(point.x)>1 || Math.abs(point.y)>1 || Math.abs(point.z)>1)) {
+        part.label.style.display = part.line.style.display = part.dot.style.display = 'none';
+        continue;
+      }
       part.x = (point.x+1)*width/2;
       part.y = (1-point.y)*height/2;
       lanes[+(part.x>width/2)].push(part);
@@ -247,13 +271,16 @@ try {
   }
   function draw() {
     if (!width || !height) return;
-    const fit = Math.max(size.y, Math.max(size.x,size.z) / camera.aspect);
+    const fit = state.headView ? Math.max(.37,.37/camera.aspect) :
+      Math.max(size.y, Math.max(size.x,size.z) / camera.aspect);
+    if (state.headView) target.set(.005,.961+state.lift/1000,0);
+    else target.copy(center);
     const distance = fit * 1.22 / (2*Math.tan(camera.fov*radians/2)) / state.zoom;
     turn.setFromAxisAngle(upAxis,-state.yaw*radians).multiply(new T.Quaternion().setFromAxisAngle(pitchAxis,state.pitch*radians));
     direction.set(distance,0,0).applyQuaternion(turn);
-    camera.position.copy(center).add(direction);
+    camera.position.copy(target).add(direction);
     camera.up.set(0,1,0).applyQuaternion(turn);
-    camera.lookAt(center);
+    camera.lookAt(target);
     camera.updateMatrixWorld();
     for (const {node,y,stage} of movingNodes) node.position.y = y + stage*state.lift/1000;
     for (const panel of panels) panel.visible = !state.cutaway;
@@ -284,6 +311,8 @@ try {
     }
     labelButton.setAttribute('aria-pressed',state.labels);
     cutaway.setAttribute('aria-pressed',state.cutaway);
+    headView.setAttribute('aria-pressed',state.headView);
+    headView.textContent = state.headView ? 'Full robot' : 'Head detail';
     chestDoor.setAttribute('aria-expanded',state.chestOpen);
     chestDoor.textContent = state.chestOpen ? 'Close chest' : 'Open chest';
     lift.value = state.lift;
@@ -323,6 +352,12 @@ try {
   labelButton.addEventListener('click',()=>{state.labels=!state.labels; apply(); save();});
   lift.addEventListener('input',()=>{state.lift=Number(lift.value); apply();});
   lift.addEventListener('change',save);
+  headView.addEventListener('click',()=>{
+    state.headView = !state.headView;
+    state.zoom = 1;
+    if (state.headView) [state.yaw,state.pitch] = [16,7];
+    apply();
+  });
   chestDoor.addEventListener('click',()=>{
     state.chestOpen = !state.chestOpen;
     apply();
