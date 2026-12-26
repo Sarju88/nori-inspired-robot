@@ -141,7 +141,23 @@ try {
   head.name = 'Nord_head_with_twin_eye_bezels';
   neck.add(head);
   box(head,[.043,.014,.100],[0,.072,0],0x425661);
-  roundedFace(head,.180,.085,.039,.029,[-.029,.119,0],0xe8eeeb,.009);
+  // A continuous rounded pod wraps the phone and tapers behind its face.
+  const shellGeometry = new T.SphereGeometry(1,64,40);
+  const shellPoints = shellGeometry.attributes.position;
+  const roundProfile = (coordinate, exponent) =>
+    Math.sign(coordinate)*Math.pow(Math.abs(coordinate),exponent);
+  for (let p = 0; p < shellPoints.count; p++) {
+    shellPoints.setXYZ(p,
+      .038*roundProfile(shellPoints.getX(p),.80),
+      .052*roundProfile(shellPoints.getY(p),.52),
+      .097*roundProfile(shellPoints.getZ(p),.52));
+  }
+  shellPoints.needsUpdate = true;
+  shellGeometry.computeVertexNormals();
+  const shell = new T.Mesh(shellGeometry,
+    new T.MeshStandardMaterial({color:0xeeeae2,roughness:.43}));
+  shell.position.set(-.023,.119,0);
+  head.add(shell);
   roundedFace(head,.086,.019,.004,.008,[.015,.110,0],0x21343c,.002);
   for (const [side,z,radius] of [[-1,-.042,.031],[1,.042,.029]]) {
     const bezel = cylinder(head,radius,.009,[.020,.122,z],0x1d3037);
@@ -158,8 +174,8 @@ try {
 
   // The unequal swept stems make the silhouette visible at full-robot scale.
   for (const [side,height,sweep] of [[-1,.049,.020],[1,.062,.025]]) {
-    const foot = new T.Vector3(-.014,.164,side*.056);
-    const tip = new T.Vector3(-.024,.164+height,side*(.056+sweep));
+    const foot = new T.Vector3(-.020,.166,side*.056);
+    const tip = new T.Vector3(-.031,.166+height,side*(.056+sweep));
     cylinder(head,.006,.008,foot.toArray(),0x324a54);
     const stem = cylinder(head,.0034,foot.distanceTo(tip),
       foot.clone().lerp(tip,.5).toArray(),0x314751);

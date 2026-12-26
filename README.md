@@ -14,7 +14,7 @@ A concept for a compact wheeled robot with two covered SO-101 arms, wrist camera
 | Lift | 200 mm of modeled travel. Three nested rectangular sleeves cover the pillar. A linear actuator provides lift and a separate keyed aluminum guide carries lateral loads in the concept. A protected cable loop connects the fixed base to the moving chest. |
 | Arms | Two SO-101 follower arms with graphite shoulder, upper-arm, and forearm covers, satin side panels, and separate wrist-camera housings. The grippers and joints are accessible. |
 | Chest | Upward-opening front panel conceals a [Hosyond 7-inch HDMI touchscreen](https://www.amazon.com/dp/B09XKC53NH) (B09XKC53NH, 1024 × 600). The moving chest also houses the Raspberry Pi or Jetson Orin Nano 8GB and arm, lift, and audio electronics. |
-| Head | Landscape Nord N100 renders circular eyes and captures voice commands inside a rounded pearl shell with raised circular eye bezels and swept antennae. A rotary Stewart platform mounts six servos on the moving chest collar and supports the phone cradle. |
+| Head | Landscape Nord N100 renders circular eyes and captures voice commands inside a smooth, rounded pearl pod with raised circular eye bezels and swept antennae. A rotary Stewart platform mounts six servos on the moving chest collar and supports the phone cradle. |
 
 Dimensions describe the concept geometry. Battery, motor, computer, actuator, and display models are still open.
 
