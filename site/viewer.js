@@ -108,6 +108,34 @@ try {
     }
   }
 
+  // An open collar hides the motors while leaving the upper rod ends visible.
+  const shroudPositions = [];
+  const shroudIndices = [];
+  const shroudSegments = 64;
+  for (let segment = 0; segment <= shroudSegments; segment++) {
+    const angle = segment / shroudSegments * 2 * Math.PI;
+    const x = Math.cos(angle);
+    const z = Math.sin(angle);
+    const rim = .032 + .010 * (1+x)/2;
+    shroudPositions.push(
+      .073*x,.002,.073*z, .073*x,rim,.073*z,
+      .068*x,rim,.068*z, .068*x,.002,.068*z,
+    );
+    if (segment === shroudSegments) continue;
+    for (let edge = 0; edge < 4; edge++) {
+      const a = 4*segment+edge;
+      const b = 4*segment+(edge+1)%4;
+      shroudIndices.push(a,b,b+4,a,b+4,a+4);
+    }
+  }
+  const shroudGeometry = new T.BufferGeometry();
+  shroudGeometry.setAttribute('position',new T.Float32BufferAttribute(shroudPositions,3));
+  shroudGeometry.setIndex(shroudIndices);
+  shroudGeometry.computeVertexNormals();
+  const shroud = new T.Mesh(shroudGeometry,
+    new T.MeshStandardMaterial({color:0xe4e9e7,roughness:.49}));
+  neck.add(shroud);
+
   // Two eye bezels cover the phone edges and expose circular screen regions.
   const head = new T.Group();
   head.name = 'Nord_head_with_twin_eye_bezels';
@@ -176,7 +204,7 @@ try {
   const svg = 'http://www.w3.org/2000/svg';
   const tags = [
     ['Nord N100 · eyes and mic','#4fa6ad',[.023,1.019,0],true],
-    ['Six-servo Stewart neck','#c38c49',[.037,.923,0],true],
+    ['Six-servo Stewart neck','#c38c49',[.046,.951,0],true],
     ['7-inch Hosyond touchscreen','#4fa6ad',[.056,.774,0],true,'chest'],
     ['SO-101 arm covers','#8b9ba9',[.011,.669,.237],true,'exterior'],
     ['Wrist camera shields','#7d9aac',[.163,.543,.215],true,'exterior'],
@@ -214,8 +242,9 @@ try {
   const cutaway = root.querySelector('[data-cutaway]');
   const chestDoor = root.querySelector('[data-chest-door]');
   const headView = root.querySelector('[data-head-view]');
+  const neckCover = root.querySelector('[data-neck-cover]');
   const views = {'three-quarter':[28,15],front:[0,0],rear:[180,0],top:[0,90],underside:[0,-90]};
-  const defaults = {yaw:28,pitch:15,zoom:1,labels:true,lift:0,cutaway:false,chestOpen:false,headView:false};
+  const defaults = {yaw:28,pitch:15,zoom:1,labels:true,lift:0,cutaway:false,chestOpen:false,headView:false,neckExposed:false};
   let state = {...defaults};
   let width, height, drag;
   const direction = new T.Vector3();
@@ -286,6 +315,7 @@ try {
     for (const panel of panels) panel.visible = !state.cutaway;
     chestPanel.visible = !state.cutaway && !state.chestOpen;
     door.visible = screen.visible = state.chestOpen;
+    shroud.visible = !state.neckExposed;
     cable.visible = state.cutaway;
     if (state.cutaway && cableAt!==state.lift) {
       const rise = state.lift/1000;
@@ -311,6 +341,8 @@ try {
     }
     labelButton.setAttribute('aria-pressed',state.labels);
     cutaway.setAttribute('aria-pressed',state.cutaway);
+    neckCover.setAttribute('aria-pressed',state.neckExposed);
+    neckCover.textContent = state.neckExposed ? 'Cover neck' : 'Expose neck';
     headView.setAttribute('aria-pressed',state.headView);
     headView.textContent = state.headView ? 'Full robot' : 'Head detail';
     chestDoor.setAttribute('aria-expanded',state.chestOpen);
@@ -352,6 +384,10 @@ try {
   labelButton.addEventListener('click',()=>{state.labels=!state.labels; apply(); save();});
   lift.addEventListener('input',()=>{state.lift=Number(lift.value); apply();});
   lift.addEventListener('change',save);
+  neckCover.addEventListener('click',()=>{
+    state.neckExposed = !state.neckExposed;
+    apply();
+  });
   headView.addEventListener('click',()=>{
     state.headView = !state.headView;
     state.zoom = 1;
