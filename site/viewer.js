@@ -35,6 +35,9 @@ try {
   const chestPanel = robot.children.find(node => /^UP_COVER_Satin[ _]front[ _]panel$/.test(node.name));
   if (!chestPanel) throw new Error('Chest front panel missing from model');
 
+  // The original fascia was about 146 mm wide. Extend it over the 165 mm module.
+  chestPanel.scale.z *= .176/.146;
+
   for (const node of [...robot.children]) {
     if (node.name.startsWith('UP_') && node.position.y > .895) robot.remove(node);
   }
@@ -50,6 +53,27 @@ try {
   function cylinder(parent, radius, height, position, color) {
     const mesh = new T.Mesh(new T.CylinderGeometry(radius, radius, height, 32),
       new T.MeshStandardMaterial({color, roughness:.55}));
+    mesh.position.set(...position);
+    parent.add(mesh);
+    return mesh;
+  }
+
+  function roundedFace(parent, width, height, depth, radius, position, color) {
+    const outline = new T.Shape();
+    const w = width/2;
+    const h = height/2;
+    outline.moveTo(-w+radius,-h);
+    outline.lineTo(w-radius,-h);
+    outline.quadraticCurveTo(w,-h,w,-h+radius);
+    outline.lineTo(w,h-radius);
+    outline.quadraticCurveTo(w,h,w-radius,h);
+    outline.lineTo(-w+radius,h);
+    outline.quadraticCurveTo(-w,h,-w,h-radius);
+    outline.lineTo(-w,-h+radius);
+    outline.quadraticCurveTo(-w,-h,-w+radius,-h);
+    const geometry = new T.ExtrudeGeometry(outline,{depth,bevelEnabled:false,curveSegments:12});
+    geometry.rotateY(Math.PI/2);
+    const mesh = new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.48}));
     mesh.position.set(...position);
     parent.add(mesh);
     return mesh;
@@ -81,18 +105,31 @@ try {
     }
   }
 
-  box(neck,[.032,.016,.120],[.007,.073,0],0x445463);
-  box(neck,[.009,.075,.165],[.027,.110,0],0x27313b);
-  box(neck,[.001,.068,.155],[.032,.110,0],0x07131d);
-  for (const z of [-.034,.034]) {
-    box(neck,[.001,.027,.014],[.033,.110,z],0x99eaf1);
+  // The shell wraps a landscape Nord. The eye discs represent screen graphics.
+  box(neck,[.035,.013,.100],[.003,.071,0],0x445463);
+  roundedFace(neck,.192,.088,.048,.032,[-.025,.116,0],0xe4e8e7);
+  roundedFace(neck,.173,.066,.004,.027,[.023,.117,0],0x263844);
+  roundedFace(neck,.154,.056,.002,.024,[.027,.117,0],0x0c1922);
+  for (const [z,radius] of [[-.035,.020],[.035,.018]]) {
+    const ring = cylinder(neck,radius,.001,[.030,.118,z],0x3b6a72);
+    ring.rotation.z = Math.PI/2;
+    const eye = cylinder(neck,radius-.003,.001,[.031,.118,z],0x9fe5e2);
+    eye.rotation.z = Math.PI/2;
+    const pupil = cylinder(neck,.008,.001,[.032,.118,z],0x172b36);
+    pupil.rotation.z = Math.PI/2;
+  }
+
+  for (const [z,lean,length] of [[-.049,-.22,.028],[.049,.36,.036]]) {
+    const aerial = cylinder(neck,.003,length,[-.010,.158+length/2,z],0x53636d);
+    aerial.rotation.x = lean;
   }
 
   const screen = new T.Group();
   screen.name = 'UP_Chest_display';
   robot.add(screen);
-  box(screen,[.009,.084,.134],[.051,.774,0],0x222c37);
-  box(screen,[.001,.072,.124],[.056,.774,0],0x407e9a);
+  // Listed Hosyond module envelope, with the 7-inch active area inset.
+  box(screen,[.015,.125,.165],[.0475,.774,0],0x222c37);
+  box(screen,[.001,.089,.154],[.0555,.774,0],0x407e9a);
 
   const door = new T.Group();
   door.name = 'UP_Chest_door_hinge';
@@ -120,9 +157,9 @@ try {
   if (!movingNodes.some(({stage})=>stage===.5) || !panels.length) throw new Error('Lift or access panels missing from model');
   const svg = 'http://www.w3.org/2000/svg';
   const tags = [
-    ['Nord N100 · eyes and mic','#4fa6ad',[.023,1.011,0],true],
+    ['Nord N100 · eyes and mic','#4fa6ad',[.023,1.019,0],true],
     ['Six-servo Stewart neck','#c38c49',[.037,.923,0],true],
-    ['Chest display','#4fa6ad',[.056,.774,0],true,'chest'],
+    ['7-inch Hosyond touchscreen','#4fa6ad',[.056,.774,0],true,'chest'],
     ['SO-101 arm covers','#8b9ba9',[.011,.669,.237],true,'exterior'],
     ['Wrist camera shields','#7d9aac',[.163,.543,.215],true,'exterior'],
     ['Enclosed lift mast','#8996a4',[.039,.460,0],false,'exterior'],

@@ -13,8 +13,8 @@ A concept for a compact wheeled robot with two covered SO-101 arms, wrist camera
 | Drive power | 24 V nominal system class. Pack configuration, fully charged voltage, BMS limits, charging method, and motor controllers depend on selected hardware. |
 | Lift | 200 mm of modeled travel. Three nested rectangular sleeves cover the pillar. A linear actuator provides lift and a separate keyed aluminum guide carries lateral loads in the concept. A protected cable loop connects the fixed base to the moving chest. |
 | Arms | Two SO-101 follower arms with graphite shoulder, upper-arm, and forearm covers, satin side panels, and separate wrist-camera housings. The grippers and joints are accessible. |
-| Chest | Upward-opening front panel conceals a display. The moving chest also houses the Raspberry Pi or Jetson Orin Nano 8GB and arm, lift, and audio electronics. |
-| Head | Landscape Nord N100 renders the eyes and captures voice commands. A rotary Stewart platform mounts six servos on the moving chest collar and supports the phone cradle. |
+| Chest | Upward-opening front panel conceals a [Hosyond 7-inch HDMI touchscreen](https://www.amazon.com/dp/B09XKC53NH) (B09XKC53NH, 1024 × 600). The moving chest also houses the Raspberry Pi or Jetson Orin Nano 8GB and arm, lift, and audio electronics. |
+| Head | Landscape Nord N100 renders circular eyes and captures voice commands inside a rounded pearl shell with short swept antennae. A rotary Stewart platform mounts six servos on the moving chest collar and supports the phone cradle. |
 
 Dimensions describe the concept geometry. Battery, motor, computer, actuator, and display models are still open.
 
@@ -22,7 +22,7 @@ Dimensions describe the concept geometry. Battery, motor, computer, actuator, an
 
 The Nord stays visible as the face. The chest display sits behind the closed front panel and appears when the panel lifts. The Nord sends a voice intent to the chest computer, which opens the door and routes the request to the display or media player. For “Resume Squid Game on Netflix,” use a supported playback device and the signed-in profile’s saved progress. End-to-end voice resume remains to be tested.
 
-The [interactive viewer](https://sarju88.github.io/nori-inspired-robot/) shows the new neck and phone and starts with the chest closed. The static images below show the earlier body concept. The modeled neck base is 138 mm in diameter, the phone envelope is 165 × 75 × 9 mm, and the placeholder chest display is 134 × 84 mm. These are packaging dimensions. Hardware fit, linkage travel and door clearance still need validation.
+The [interactive viewer](https://sarju88.github.io/nori-inspired-robot/) shows the new neck and phone and starts with the chest closed. The static images below show the earlier body concept. The modeled neck base is 138 mm in diameter, the phone envelope is 165 × 75 × 9 mm, and the Hosyond module uses a 165 × 125 × 15 mm envelope based on the [display’s dimensional graphic](https://manuals.plus/asin/B09XKC53NH.pdf#page=3). The viewer widens the chest fascia to 176 mm to cover the module. These are packaging dimensions. Hardware fit, linkage travel and door clearance still need validation.
 
 ## Images and schematics
 
@@ -34,6 +34,8 @@ The [interactive viewer](https://sarju88.github.io/nori-inspired-robot/) shows t
 
 
 ## References
+
+- [Reachy Mini design history](https://pollen-robotics.com/blog/reachy-mini-genesis/) informed the rounded head and antennae.
 
 - [Nori L3 reference image](https://imageio.forbes.com/specials-images/imageserve/6a84d548b87ae6b1847359ea/Nori-L3-is-a-wheeled-humanoid-robot-from-Nori-Robotics-in-San-Francisco-/0x0.jpg?height=1429&width=480&fit=bounds) informed the overall silhouette.
 - [XLeRobot](https://github.com/Vector-Wangel/XLeRobot) provided the original scale reference. The assembled RÅSKOG version was [estimated at about 120 cm to the head camera](https://robotoverflow.com/en/robot-database/xlerobot/).

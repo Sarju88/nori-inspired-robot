@@ -10,7 +10,7 @@
 | Actuator and keyed aluminum guide | 1 set | Stroke, retracted length, endpoints, mounting envelope, force and duty-cycle requirements, guide loading, and backlash. |
 | Follower arms and wrist cameras | 2 each | SO-101 hardware revision, servo supply rating, camera dimensions and field of view, connector orientation, and cable exit. |
 | Nord and Stewart neck | 1 phone, 6 servos | Phone and cradle mass, servo torque and supply, horn and rod geometry, charging clearance, and head sweep. |
-| Chest door and display | 1 each | Hinge sweep, door load and position feedback, screen depth, cooling, connector access, and media player compatibility. |
+| Chest door and display | 1 each | Hosyond B09XKC53NH touchscreen, nominal 165 × 125 × 15 mm. Measure standoffs and HDMI/USB plug clearance, then check hinge sweep, door load, position feedback, and media-player compatibility. |
 | Compute and audio | 1 computer, audio as selected | Board and carrier size, cooling airflow, power connectors, USB ports, and speaker and amplifier compatibility. |
 | Structure, covers, and harness | 1 set | Base bulkhead and mast mounting interfaces, removable access panels, sleeve overlap, flex routing, and fastener access. |
 
