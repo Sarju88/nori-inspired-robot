@@ -58,28 +58,34 @@ try {
     return mesh;
   }
 
-  function roundedFace(parent, width, height, depth, radius, position, color, bevel = 0) {
-    const outline = new T.Shape();
+  function roundedOutline(path,width,height,radius) {
     const w = width/2;
     const h = height/2;
-    outline.moveTo(-w+radius,-h);
-    outline.lineTo(w-radius,-h);
-    outline.quadraticCurveTo(w,-h,w,-h+radius);
-    outline.lineTo(w,h-radius);
-    outline.quadraticCurveTo(w,h,w-radius,h);
-    outline.lineTo(-w+radius,h);
-    outline.quadraticCurveTo(-w,h,-w,h-radius);
-    outline.lineTo(-w,-h+radius);
-    outline.quadraticCurveTo(-w,-h,-w+radius,-h);
+    path.moveTo(-w+radius,-h);
+    path.lineTo(w-radius,-h);
+    path.quadraticCurveTo(w,-h,w,-h+radius);
+    path.lineTo(w,h-radius);
+    path.quadraticCurveTo(w,h,w-radius,h);
+    path.lineTo(-w+radius,h);
+    path.quadraticCurveTo(-w,h,-w,h-radius);
+    path.lineTo(-w,-h+radius);
+    path.quadraticCurveTo(-w,-h,-w+radius,-h);
+    path.closePath();
+    return path;
+  }
+
+  function faceShell(parent,outline,depth,bevel,position) {
     const geometry = new T.ExtrudeGeometry(outline,{
-      depth, curveSegments:16, bevelEnabled:bevel > 0,
-      bevelSize:bevel, bevelThickness:bevel, bevelSegments:5,
+      depth, curveSegments:24, bevelEnabled:true,
+      bevelSize:bevel, bevelThickness:bevel, bevelSegments:6,
     });
     geometry.rotateY(Math.PI/2);
-    const mesh = new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.48}));
-    mesh.position.set(...position);
-    parent.add(mesh);
-    return mesh;
+    const shell = new T.Mesh(geometry,new T.MeshStandardMaterial({
+      color:0xeee9df, roughness:.46,
+    }));
+    shell.position.set(...position);
+    parent.add(shell);
+    return shell;
   }
 
   const neck = new T.Group();
@@ -136,54 +142,87 @@ try {
     new T.MeshStandardMaterial({color:0xe4e9e7,roughness:.49}));
   neck.add(shroud);
 
-  // Two eye bezels cover the phone edges and expose circular screen regions.
   const head = new T.Group();
-  head.name = 'Nord_head_with_twin_eye_bezels';
+  head.name = 'Nord_head_with_recessed_screen';
+  head.position.y = .121;
   neck.add(head);
-  box(head,[.043,.014,.100],[0,.072,0],0x425661);
-  // A continuous rounded pod wraps the phone and tapers behind its face.
-  const shellGeometry = new T.SphereGeometry(1,64,40);
-  const shellPoints = shellGeometry.attributes.position;
-  const roundProfile = (coordinate, exponent) =>
-    Math.sign(coordinate)*Math.pow(Math.abs(coordinate),exponent);
-  for (let p = 0; p < shellPoints.count; p++) {
-    shellPoints.setXYZ(p,
-      .038*roundProfile(shellPoints.getX(p),.80),
-      .052*roundProfile(shellPoints.getY(p),.52),
-      .097*roundProfile(shellPoints.getZ(p),.52));
-  }
-  shellPoints.needsUpdate = true;
-  shellGeometry.computeVertexNormals();
-  const shell = new T.Mesh(shellGeometry,
-    new T.MeshStandardMaterial({color:0xeeeae2,roughness:.43}));
-  shell.position.set(-.023,.119,0);
-  head.add(shell);
-  roundedFace(head,.086,.019,.004,.008,[.015,.110,0],0x21343c,.002);
-  for (const [side,z,radius] of [[-1,-.042,.031],[1,.042,.029]]) {
-    const bezel = cylinder(head,radius,.009,[.020,.122,z],0x1d3037);
-    bezel.rotation.z = Math.PI/2;
-    const glass = cylinder(head,radius-.003,.001,[.025,.122,z],0x0c2026);
-    glass.rotation.z = Math.PI/2;
-    const iris = cylinder(head,.014,.001,[.026,.122,z],0x84e3d5);
-    iris.rotation.z = Math.PI/2;
-    const pupil = cylinder(head,.006,.001,[.027,.122,z+side*.002],0x142a34);
-    pupil.rotation.z = Math.PI/2;
-    const glint = cylinder(head,.0028,.001,[.028,.128,z-.004],0xf2fffc);
-    glint.rotation.z = Math.PI/2;
-  }
+  box(head,[.043,.010,.093],[-.008,-.049,0],0x425661);
 
-  // The unequal swept stems make the silhouette visible at full-robot scale.
-  for (const [side,height,sweep] of [[-1,.049,.020],[1,.062,.025]]) {
-    const foot = new T.Vector3(-.020,.166,side*.056);
-    const tip = new T.Vector3(-.031,.166+height,side*(.056+sweep));
-    cylinder(head,.006,.008,foot.toArray(),0x324a54);
-    const stem = cylinder(head,.0034,foot.distanceTo(tip),
-      foot.clone().lerp(tip,.5).toArray(),0x314751);
+  // Sidewalls surround a 169 × 79 mm pocket for the landscape Nord.
+  const tray = roundedOutline(new T.Shape(),.184,.096,.032);
+  tray.holes.push(roundedOutline(new T.Path(),.177,.087,.014));
+  faceShell(head,tray,.034,.004,[-.026,0,0]);
+  const back = roundedOutline(new T.Shape(),.176,.090,.031);
+  faceShell(head,back,.005,.007,[-.036,0,0]);
+
+  // One continuous, goggle-shaped opening through the front. The dark
+  // areas and eye details visible through it are drawn on the Nord screen.
+  const front = roundedOutline(new T.Shape(),.184,.096,.032);
+  const aperture = new T.Path();
+  const leftRadius = .032;
+  const rightRadius = .029;
+  const bridge = .005;
+  const leftAngle = Math.asin(bridge/leftRadius);
+  const rightAngle = Math.asin(bridge/rightRadius);
+  const leftCenter = -.040;
+  const rightCenter = .040;
+  aperture.absarc(leftCenter,0,leftRadius,leftAngle,2*Math.PI-leftAngle,false);
+  aperture.lineTo(rightCenter-rightRadius*Math.cos(rightAngle),-bridge);
+  aperture.absarc(rightCenter,0,rightRadius,Math.PI+rightAngle,3*Math.PI-rightAngle,false);
+  aperture.closePath();
+  front.holes.push(aperture);
+  const frontShell = faceShell(head,front,.007,.006,[.017,0,0]);
+
+  const phone = roundedOutline(new T.Shape(),.163,.073,.004);
+  const phoneGeometry = new T.ExtrudeGeometry(phone,{
+    depth:.007,bevelEnabled:true,bevelSize:.001,bevelThickness:.001,bevelSegments:2,
+  });
+  phoneGeometry.rotateY(Math.PI/2);
+  const phoneBody = new T.Mesh(phoneGeometry,new T.MeshStandardMaterial({
+    color:0x263337,roughness:.48,
+  }));
+  phoneBody.position.x = -.004;
+  head.add(phoneBody);
+
+  const screenArt = document.createElement('canvas');
+  screenArt.width = 1024;
+  screenArt.height = 448;
+  const art = screenArt.getContext('2d');
+  art.fillStyle = '#090f12';
+  art.fillRect(0,0,1024,448);
+  for (const [x,radius] of [[249,116],[775,105]]) {
+    const gradient = art.createRadialGradient(x-20,188,5,x,224,radius);
+    gradient.addColorStop(0,'#35454a');
+    gradient.addColorStop(.62,'#17252b');
+    gradient.addColorStop(1,'#0b1418');
+    art.fillStyle = gradient;
+    art.beginPath();
+    art.arc(x,224,radius,0,2*Math.PI);
+    art.fill();
+    art.fillStyle = '#0b151a';
+    art.beginPath();
+    art.arc(x,224,radius*.43,0,2*Math.PI);
+    art.fill();
+    art.fillStyle = '#788d92';
+    art.beginPath();
+    art.arc(x-25,198,10,0,2*Math.PI);
+    art.fill();
+  }
+  const faceTexture = new T.CanvasTexture(screenArt);
+  faceTexture.colorSpace = T.SRGBColorSpace;
+  const glass = new T.Mesh(new T.PlaneGeometry(.155,.068),
+    new T.MeshBasicMaterial({map:faceTexture}));
+  glass.position.x = .0045;
+  glass.rotation.y = Math.PI/2;
+  head.add(glass);
+
+  for (const [side,height,sweep] of [[-1,.084,.022],[1,.094,.020]]) {
+    const foot = new T.Vector3(-.013,.052,side*.054);
+    const tip = new T.Vector3(-.023,.052+height,side*(.054+sweep));
+    cylinder(head,.0047,.010,foot.toArray(),0x263137);
+    const stem = cylinder(head,.00165,foot.distanceTo(tip),
+      foot.clone().lerp(tip,.5).toArray(),0x263137);
     stem.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),tip.clone().sub(foot).normalize());
-    const cap = new T.Mesh(new T.SphereGeometry(.005,16,12),
-      new T.MeshStandardMaterial({color:0x68bdb2,roughness:.48}));
-    cap.position.copy(tip);
-    head.add(cap);
   }
 
   const screen = new T.Group();
@@ -259,8 +298,9 @@ try {
   const chestDoor = root.querySelector('[data-chest-door]');
   const headView = root.querySelector('[data-head-view]');
   const neckCover = root.querySelector('[data-neck-cover]');
+  const phoneFit = root.querySelector('[data-phone-fit]');
   const views = {'three-quarter':[28,15],front:[0,0],rear:[180,0],top:[0,90],underside:[0,-90]};
-  const defaults = {yaw:28,pitch:15,zoom:1,labels:true,lift:0,cutaway:false,chestOpen:false,headView:false,neckExposed:false};
+  const defaults = {yaw:28,pitch:15,zoom:1,labels:true,lift:0,cutaway:false,chestOpen:false,headView:false,neckExposed:false,phoneFit:false};
   let state = {...defaults};
   let width, height, drag;
   const direction = new T.Vector3();
@@ -332,6 +372,7 @@ try {
     chestPanel.visible = !state.cutaway && !state.chestOpen;
     door.visible = screen.visible = state.chestOpen;
     shroud.visible = !state.neckExposed;
+    frontShell.visible = !state.phoneFit;
     cable.visible = state.cutaway;
     if (state.cutaway && cableAt!==state.lift) {
       const rise = state.lift/1000;
@@ -357,6 +398,8 @@ try {
     }
     labelButton.setAttribute('aria-pressed',state.labels);
     cutaway.setAttribute('aria-pressed',state.cutaway);
+    phoneFit.setAttribute('aria-pressed',state.phoneFit);
+    phoneFit.textContent = state.phoneFit ? 'Replace face shell' : 'Show phone fit';
     neckCover.setAttribute('aria-pressed',state.neckExposed);
     neckCover.textContent = state.neckExposed ? 'Cover neck' : 'Expose neck';
     headView.setAttribute('aria-pressed',state.headView);
@@ -400,6 +443,15 @@ try {
   labelButton.addEventListener('click',()=>{state.labels=!state.labels; apply(); save();});
   lift.addEventListener('input',()=>{state.lift=Number(lift.value); apply();});
   lift.addEventListener('change',save);
+  phoneFit.addEventListener('click',()=>{
+    state.phoneFit = !state.phoneFit;
+    if (state.phoneFit) {
+      state.headView = true;
+      state.zoom = 1;
+      [state.yaw,state.pitch] = [16,7];
+    }
+    apply();
+  });
   neckCover.addEventListener('click',()=>{
     state.neckExposed = !state.neckExposed;
     apply();
