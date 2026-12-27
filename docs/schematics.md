@@ -6,7 +6,7 @@ Concept diagrams for component placement and interfaces. Connector pinouts, circ
 
 ```mermaid
 flowchart TD
-    head["Landscape Nord N100 · eyes and microphone"] --- neck["Six-servo rotary Stewart neck"]
+    head["Landscape Nord N200 · eyes and microphone"] --- neck["Six-servo rotary Stewart neck"]
     neck --- chest["Moving chest · computer, control and audio boards"]
     chest --- door["Opposing sliding doors · hidden display"]
     chest --- left["Left SO-101 · covers, camera and gripper"]
@@ -59,7 +59,7 @@ flowchart LR
     CPU --> LC["Lift interface"] --> LA["Actuator controller and limit feedback"]
     CPU --> SB["SO-101 servo interfaces"] --> AR["Two follower arms"]
     WC["Two wrist cameras"] --> CPU
-    NORD["Nord N100 · eye animation and voice input"] --> CPU
+    NORD["Nord N200 · eye animation and voice input"] --> CPU
     CPU --> NC["Neck controller"] --> NS["Six Stewart servos"]
     CPU --> DOOR["Door controller · end stops and obstruction detection"]
     DOOR --> WORM["Worm gearmotor and shared pinion"]

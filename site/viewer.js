@@ -155,27 +155,15 @@ try {
   const back = roundedOutline(new T.Shape(),.176,.090,.031);
   faceShell(head,back,.005,.007,[-.036,0,0]);
 
-  // One continuous, goggle-shaped opening through the front. The dark
-  // areas and eye details visible through it are drawn on the Nord screen.
-  const front = roundedOutline(new T.Shape(),.184,.096,.032);
-  const aperture = new T.Path();
-  const leftRadius = .032;
-  const rightRadius = .029;
-  const bridge = .005;
-  const leftAngle = Math.asin(bridge/leftRadius);
-  const rightAngle = Math.asin(bridge/rightRadius);
-  const leftCenter = -.040;
-  const rightCenter = .040;
-  aperture.absarc(leftCenter,0,leftRadius,leftAngle,2*Math.PI-leftAngle,false);
-  aperture.lineTo(rightCenter-rightRadius*Math.cos(rightAngle),-bridge);
-  aperture.absarc(rightCenter,0,rightRadius,Math.PI+rightAngle,3*Math.PI-rightAngle,false);
-  aperture.closePath();
-  front.holes.push(aperture);
-  const frontShell = faceShell(head,front,.007,.006,[.017,0,0]);
+  // A perimeter ring overlaps the cracked edge of the landscape screen.
+  // Its beveled clear opening is about 124 × 55 mm.
+  const ring = roundedOutline(new T.Shape(),.184,.096,.032);
+  ring.holes.push(roundedOutline(new T.Path(),.130,.061,.018));
+  const bezelRing = faceShell(head,ring,.007,.003,[.010,0,0]);
 
-  const phone = roundedOutline(new T.Shape(),.163,.073,.004);
+  const phone = roundedOutline(new T.Shape(),.1611,.0729,.004);
   const phoneGeometry = new T.ExtrudeGeometry(phone,{
-    depth:.007,bevelEnabled:true,bevelSize:.001,bevelThickness:.001,bevelSegments:2,
+    depth:.0063,bevelEnabled:true,bevelSize:.001,bevelThickness:.001,bevelSegments:2,
   });
   phoneGeometry.rotateY(Math.PI/2);
   const phoneBody = new T.Mesh(phoneGeometry,new T.MeshStandardMaterial({
@@ -188,31 +176,21 @@ try {
   screenArt.width = 1024;
   screenArt.height = 448;
   const art = screenArt.getContext('2d');
-  art.fillStyle = '#090f12';
+  art.fillStyle = '#f5f5f5';
   art.fillRect(0,0,1024,448);
-  for (const [x,radius] of [[249,116],[775,105]]) {
-    const gradient = art.createRadialGradient(x-20,188,5,x,224,radius);
-    gradient.addColorStop(0,'#35454a');
-    gradient.addColorStop(.62,'#17252b');
-    gradient.addColorStop(1,'#0b1418');
-    art.fillStyle = gradient;
+  art.fillStyle = '#101820';
+  for (const center of [.2484,.7516]) {
+    const height = 448*.24;
+    const width = height*.55;
     art.beginPath();
-    art.arc(x,224,radius,0,2*Math.PI);
-    art.fill();
-    art.fillStyle = '#0b151a';
-    art.beginPath();
-    art.arc(x,224,radius*.43,0,2*Math.PI);
-    art.fill();
-    art.fillStyle = '#788d92';
-    art.beginPath();
-    art.arc(x-25,198,10,0,2*Math.PI);
+    art.roundRect(center*1024-width/2,224-height/2,width,height,width/2);
     art.fill();
   }
   const faceTexture = new T.CanvasTexture(screenArt);
   faceTexture.colorSpace = T.SRGBColorSpace;
-  const glass = new T.Mesh(new T.PlaneGeometry(.155,.068),
+  const glass = new T.Mesh(new T.PlaneGeometry(.151,.067),
     new T.MeshBasicMaterial({map:faceTexture}));
-  glass.position.x = .0045;
+  glass.position.x = .0035;
   glass.rotation.y = Math.PI/2;
   head.add(glass);
 
@@ -285,7 +263,7 @@ try {
   if (!movingNodes.some(({stage})=>stage===.5) || !panels.length) throw new Error('Lift or access panels missing from model');
   const svg = 'http://www.w3.org/2000/svg';
   const tags = [
-    ['Nord N100 · eyes and mic','#4fa6ad',[.023,1.019,0],true],
+    ['Nord N200 · eyes and mic','#4fa6ad',[.023,1.019,0],true],
     ['Six-servo Stewart neck','#c38c49',[.046,.951,0],true],
     ['Worm-gear door drive','#c38c49',[.055,.868,0],true,'interior'],
     ['7-inch Hosyond touchscreen','#4fa6ad',[.056,.774,0],true,'chest'],
@@ -405,7 +383,7 @@ try {
       racks[index].position.z = side*(.060+doorTravel*doorOpening);
     }
     shroud.visible = !state.neckExposed;
-    frontShell.visible = !state.phoneFit;
+    bezelRing.visible = !state.phoneFit;
     cable.visible = state.cutaway;
     if (state.cutaway && cableAt!==state.lift) {
       const rise = state.lift/1000;
@@ -432,7 +410,7 @@ try {
     labelButton.setAttribute('aria-pressed',state.labels);
     cutaway.setAttribute('aria-pressed',state.cutaway);
     phoneFit.setAttribute('aria-pressed',state.phoneFit);
-    phoneFit.textContent = state.phoneFit ? 'Replace face shell' : 'Show phone fit';
+    phoneFit.textContent = state.phoneFit ? 'Replace front ring' : 'Show phone fit';
     neckCover.setAttribute('aria-pressed',state.neckExposed);
     neckCover.textContent = state.neckExposed ? 'Cover neck' : 'Expose neck';
     headView.setAttribute('aria-pressed',state.headView);

@@ -9,7 +9,7 @@
 | Passive casters | 2 | Loaded height, mounting pattern, swivel envelope, and load rating. |
 | Actuator and keyed aluminum guide | 1 set | Stroke, retracted length, endpoints, mounting envelope, force and duty-cycle requirements, guide loading, and backlash. |
 | Follower arms and wrist cameras | 2 each | SO-101 hardware revision, servo supply rating, camera dimensions and field of view, connector orientation, and cable exit. |
-| Nord and Stewart neck | 1 phone, 6 servos | Phone and cradle mass, servo torque and supply, horn and rod geometry, charging clearance, and head sweep. |
+| Nord and Stewart neck | 1 phone, 6 servos | Phone and cradle mass, servo torque and supply, horn and rod geometry, charging and microphone clearance, ring overlap over the cracked corner, and head sweep. |
 | Sliding doors and display | 2 door leaves, 1 motor, 1 display | Hosyond B09XKC53NH touchscreen, nominal 165 × 125 × 15 mm. Measure standoffs and HDMI/USB plug clearance, then check rack travel, guide alignment, drive torque, end stops, obstruction response, and media-player compatibility. |
 | Compute and audio | 1 computer, audio as selected | Board and carrier size, cooling airflow, power connectors, USB ports, and speaker and amplifier compatibility. |
 | Structure, covers, and harness | 1 set | Base bulkhead and mast mounting interfaces, removable access panels, sleeve overlap, flex routing, and fastener access. |
