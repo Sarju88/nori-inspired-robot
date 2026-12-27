@@ -35,8 +35,8 @@ try {
   const chestPanel = robot.children.find(node => /^UP_COVER_Satin[ _]front[ _]panel$/.test(node.name));
   if (!chestPanel) throw new Error('Chest front panel missing from model');
 
-  // The original fascia was about 146 mm wide. Extend it over the 165 mm module.
-  chestPanel.scale.z *= .176/.146;
+  // The two sliding doors replace the original single-piece chest fascia.
+  robot.remove(chestPanel);
 
   for (const node of [...robot.children]) {
     if (node.name.startsWith('UP_') && node.position.y > .895) robot.remove(node);
@@ -232,15 +232,42 @@ try {
   box(screen,[.015,.125,.165],[.0475,.774,0],0x222c37);
   box(screen,[.001,.089,.154],[.0555,.774,0],0x407e9a);
 
-  const door = new T.Group();
-  door.name = 'UP_Chest_door_hinge';
-  door.position.set(chestPanel.position.x,.882,0);
-  robot.add(door);
-  const openPanel = chestPanel.clone();
-  openPanel.position.sub(door.position);
-  door.add(openPanel);
-  door.rotation.z = Math.PI/2;
-  door.visible = screen.visible = false;
+  const doors = new T.Group();
+  doors.name = 'UP_Sliding_chest_doors';
+  robot.add(doors);
+  const doorLeaves = [-1,1].map(side => {
+    const profile = roundedOutline(new T.Shape(),.086,.217,.009);
+    const leaf = faceShell(doors,profile,.003,.001,[.060,.766,side*.044]);
+    leaf.material.color.setHex(0x293643);
+    return {leaf,side};
+  });
+
+  const doorDrive = new T.Group();
+  doorDrive.name = 'UP_Worm_gear_door_drive';
+  robot.add(doorDrive);
+  for (const y of [.658,.874]) {
+    box(doorDrive,[.008,.005,.342],[.059,y,0],0x394754);
+  }
+  // The worm turns the gearmotor output, which drives a shared rack pinion.
+  const motor = cylinder(doorDrive,.010,.026,[.041,.849,0],0x243041);
+  motor.rotation.z = Math.PI/2;
+  const wheel = cylinder(doorDrive,.013,.005,[.055,.854,0],0xd29348);
+  wheel.rotation.z = Math.PI/2;
+  const wormAxis = cylinder(doorDrive,.003,.030,[.052,.868,0],0x909da6);
+  wormAxis.rotation.x = Math.PI/2;
+  const thread = new T.CatmullRomCurve3(Array.from({length:73},(_,index)=>{
+    const angle = index/72*12*Math.PI;
+    return new T.Vector3(.052+.0038*Math.cos(angle),
+      .868+.0038*Math.sin(angle),-.015+.030*index/72);
+  }));
+  doorDrive.add(new T.Mesh(new T.TubeGeometry(thread,72,.0008,6,false),
+    new T.MeshStandardMaterial({color:0xc2cbd1,roughness:.43})));
+  const racks = [-1,1].map(side =>
+    box(doorDrive,[.004,.004,.123],[.054,.854+side*.014,side*.060],0x7b8994));
+  doorDrive.visible = screen.visible = false;
+  const doorTravel = .084;
+  let doorOpening = 0;
+  let doorFrame;
 
   const bounds = new T.Box3().setFromObject(robot);
   const maxTravel = .20;
@@ -260,6 +287,7 @@ try {
   const tags = [
     ['Nord N100 · eyes and mic','#4fa6ad',[.023,1.019,0],true],
     ['Six-servo Stewart neck','#c38c49',[.046,.951,0],true],
+    ['Worm-gear door drive','#c38c49',[.055,.868,0],true,'interior'],
     ['7-inch Hosyond touchscreen','#4fa6ad',[.056,.774,0],true,'chest'],
     ['SO-101 arm covers','#8b9ba9',[.011,.669,.237],true,'exterior'],
     ['Wrist camera shields','#7d9aac',[.163,.543,.215],true,'exterior'],
@@ -369,8 +397,13 @@ try {
     camera.updateMatrixWorld();
     for (const {node,y,stage} of movingNodes) node.position.y = y + stage*state.lift/1000;
     for (const panel of panels) panel.visible = !state.cutaway;
-    chestPanel.visible = !state.cutaway && !state.chestOpen;
-    door.visible = screen.visible = state.chestOpen;
+    doors.visible = !state.cutaway;
+    doorDrive.visible = state.cutaway;
+    screen.visible = doorOpening > 0 || state.chestOpen;
+    for (const [index,{leaf,side}] of doorLeaves.entries()) {
+      leaf.position.z = side*(.044+doorTravel*doorOpening);
+      racks[index].position.z = side*(.060+doorTravel*doorOpening);
+    }
     shroud.visible = !state.neckExposed;
     frontShell.visible = !state.phoneFit;
     cable.visible = state.cutaway;
@@ -464,6 +497,19 @@ try {
   });
   chestDoor.addEventListener('click',()=>{
     state.chestOpen = !state.chestOpen;
+    cancelAnimationFrame(doorFrame);
+    const from = doorOpening;
+    const to = Number(state.chestOpen);
+    const duration = 480*Math.abs(to-from);
+    const started = performance.now();
+    function slide(now) {
+      const progress = duration ? Math.min(1,(now-started)/duration) : 1;
+      const eased = progress*progress*(3-2*progress);
+      doorOpening = from+(to-from)*eased;
+      draw();
+      if (progress < 1) doorFrame = requestAnimationFrame(slide);
+    }
+    doorFrame = requestAnimationFrame(slide);
     apply();
   });
   cutaway.addEventListener('click',()=>{

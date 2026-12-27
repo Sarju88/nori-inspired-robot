@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nori-inspired robot · 3D viewer</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./viewer.js?v=recessed-nord-face"></script>
+  <script type="module" src="./viewer.js?v=worm-drive-sliders"></script>
 </head>
 <body>
 <main>
@@ -13,7 +13,7 @@
   <h2>Telescoping Nori-inspired robot</h2>
   <div class="text-small specs">Custom differential drive · dual SO-101 arms · Three-stage enclosed mast · 200 mm lift travel</div>
   <div class="stage">
-    <canvas class="model cursor-interaction" aria-label="Interactive 3D robot with a moving torso, two SO-101 arms, speech speakers, a Nord N100 face, a six-servo Stewart neck, and a chest panel that opens to reveal a display."></canvas>
+    <canvas class="model cursor-interaction" aria-label="Interactive 3D robot with a moving torso, two SO-101 arms, speech speakers, a Nord N100 face, a six-servo Stewart neck, and two sliding chest doors that open to reveal a display."></canvas>
     <svg class="leaders" aria-hidden="true"></svg>
     <div class="part-labels"></div>
     <div class="loading text-small" role="status">Loading model…</div>
@@ -52,8 +52,8 @@
   <section aria-labelledby="head-and-chest">
     <h3 id="head-and-chest">Head and chest</h3>
     <p>The landscape Nord N100 sits behind a goggle-shaped opening in the rounded head and renders both eyes on its screen. Select <strong>Show phone fit</strong> to remove the face shell in the viewer. Six servos sit on the chest collar and move the phone cradle through a rotary Stewart platform. The collar shroud hides the motors and lower links. Select <strong>Expose neck</strong> to see the full mechanism.</p>
-    <p>Select <strong>Open chest</strong> to lift the front panel and reveal the <a href="https://www.amazon.com/dp/B09XKC53NH">7-inch Hosyond touchscreen</a>. Nori could open it for requests such as “Resume Squid Game on Netflix,” with playback handled by a supported device signed in to your Netflix profile.</p>
-    <p>The neck, door and screen show proposed packaging. Servo clearances, the door mechanism and playback integration still need validation.</p>
+    <p>Select <strong>Open chest</strong> to slide the two doors apart and reveal the <a href="https://www.amazon.com/dp/B09XKC53NH">7-inch Hosyond touchscreen</a>. Nori could open it for requests such as “Resume Squid Game on Netflix,” with playback handled by a supported device signed in to your Netflix profile.</p>
+    <p>One worm-geared motor drives a shared pinion and two opposing racks so the doors slide together. Use <strong>Cutaway</strong> to see the proposed drive. Servo clearances, the door travel and playback integration still need validation.</p>
   </section>
 </div>
 </main>

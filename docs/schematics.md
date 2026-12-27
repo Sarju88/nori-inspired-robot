@@ -8,7 +8,7 @@ Concept diagrams for component placement and interfaces. Connector pinouts, circ
 flowchart TD
     head["Landscape Nord N100 · eyes and microphone"] --- neck["Six-servo rotary Stewart neck"]
     neck --- chest["Moving chest · computer, control and audio boards"]
-    chest --- door["Upward-opening panel · hidden display"]
+    chest --- door["Opposing sliding doors · hidden display"]
     chest --- left["Left SO-101 · covers, camera and gripper"]
     chest --- right["Right SO-101 · covers, camera and gripper"]
     chest --- inner["Inner sleeve · follows chest through 200 mm"]
@@ -61,8 +61,10 @@ flowchart LR
     WC["Two wrist cameras"] --> CPU
     NORD["Nord N100 · eye animation and voice input"] --> CPU
     CPU --> NC["Neck controller"] --> NS["Six Stewart servos"]
-    CPU --> DOOR["Chest door control and position feedback"]
-    CPU --> MEDIA["Supported media player"] --> DISPLAY["Display behind chest door"]
+    CPU --> DOOR["Door controller · end stops and obstruction detection"]
+    DOOR --> WORM["Worm gearmotor and shared pinion"]
+    WORM --> RACKS["Opposing racks slide the doors apart"]
+    CPU --> MEDIA["Supported media player"] --> DISPLAY["Display behind sliding chest doors"]
     MEDIA --> AMP["Audio output"]
 ```
 
